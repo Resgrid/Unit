@@ -1093,6 +1093,64 @@
       "message": "Sprawdź nazwę użytkownika i hasło i spróbuj ponownie.",
       "title": "Logowanie nieudane"
     },
+    "errors": {
+      "account_disabled": {
+        "message": "Twoje konto zostało wyłączone przez Twoją jednostkę. Skontaktuj się z administratorem swojej jednostki, aby je ponownie włączyć.",
+        "title": "Konto wyłączone"
+      },
+      "account_locked": {
+        "message": "Twoje konto jest zablokowane. Skontaktuj się z administratorem swojej jednostki, aby je odblokować.",
+        "title": "Konto zablokowane"
+      },
+      "account_locked_out": {
+        "message": "Twoje konto zostało zablokowane po zbyt wielu nieudanych próbach logowania. Odczekaj {{minutes}} min i spróbuj ponownie. Jeśli nie pamiętasz hasła, zresetuj je na stronie Resgrid przed kolejną próbą.",
+        "title": "Konto tymczasowo zablokowane"
+      },
+      "account_not_activated": {
+        "message": "Twoje konto nie zostało jeszcze aktywowane. Użyj e-maila z zaproszeniem od swojej jednostki, aby dokończyć konfigurację, lub poproś administratora jednostki o wysłanie nowego zaproszenia.",
+        "title": "Konto nieaktywowane"
+      },
+      "department_access_denied": {
+        "message": "Twoje konto nie może już logować się do tej jednostki. Skontaktuj się z administratorem swojej jednostki.",
+        "title": "Logowanie niedozwolone"
+      },
+      "invalid_credentials": {
+        "message": "Wprowadzona nazwa użytkownika lub hasło są nieprawidłowe. W hasłach rozróżniana jest wielkość liter, więc sprawdź, czy Caps Lock jest wyłączony. Jeśli nie pamiętasz hasła, zresetuj je na stronie Resgrid. Zbyt wiele nieudanych prób tymczasowo zablokuje konto.",
+        "title": "Nieprawidłowa nazwa użytkownika lub hasło"
+      },
+      "login_failed": {
+        "message": "Podczas logowania wystąpił błąd. Spróbuj ponownie. Jeśli problem się powtarza, skontaktuj się z administratorem swojej jednostki lub pomocą techniczną Resgrid.",
+        "title": "Logowanie nie powiodło się"
+      },
+      "maximum_sessions": {
+        "message": "Twoja jednostka osiągnęła limit zalogowanych sesji. Wyloguj się na innym urządzeniu lub poproś administratora jednostki o zakończenie nieużywanej sesji, a następnie spróbuj ponownie.",
+        "title": "Zbyt wiele aktywnych sesji"
+      },
+      "no_department": {
+        "message": "Twoje konto nie należy do żadnej aktywnej jednostki. Poproś administratora swojej jednostki o dodanie Cię, a następnie spróbuj ponownie.",
+        "title": "Brak aktywnej jednostki"
+      },
+      "rate_limited": {
+        "message": "W krótkim czasie podjęto zbyt wiele prób logowania. Odczekaj minutę i spróbuj ponownie.",
+        "title": "Zbyt wiele prób"
+      },
+      "server_error": {
+        "message": "{{server}} nie mógł teraz dokończyć logowania. Odczekaj kilka minut i spróbuj ponownie. Jeśli problem się powtarza, skontaktuj się z pomocą techniczną Resgrid lub administratorem serwera.",
+        "title": "Problem z serwerem"
+      },
+      "server_not_resgrid": {
+        "message": "{{server}} nie odpowiedział jak serwer Resgrid. Sprawdź adres serwera i spróbuj ponownie.",
+        "title": "Nierozpoznany serwer"
+      },
+      "server_unreachable": {
+        "message": "Nie można połączyć się z {{server}}. Sprawdź połączenie z internetem i czy wybrano właściwy serwer, a następnie spróbuj ponownie.",
+        "title": "Brak połączenia z serwerem"
+      },
+      "sso_required": {
+        "message": "Twoja jednostka wymaga logowania jednokrotnego. Użyj przycisku SSO, aby zalogować się kontem swojej organizacji zamiast hasłem.",
+        "title": "Wymagane logowanie jednokrotne"
+      }
+    },
     "hide_password": "Ukryj hasło",
     "login": "Zaloguj się",
     "login_button": "Zaloguj się",
@@ -1103,6 +1161,14 @@
     "or_sign_in_with_password": "lub zaloguj się hasłem",
     "password": "Hasło",
     "password_placeholder": "Wpisz hasło",
+    "server": {
+      "change_hint": "Otwiera wybór serwera",
+      "custom_host": "Niestandardowy ({{host}})",
+      "eu_central": "UE Centrum",
+      "label": "Serwer:",
+      "signing_in_to": "Logowanie do {{server}}",
+      "us_west": "USA Zachód"
+    },
     "show_password": "Pokaż hasło",
     "sso_button": "Zaloguj się przez SSO",
     "sso_department": "SSO zapewnione przez {{name}}",
@@ -1124,6 +1190,48 @@
     "call_set_as_current": "Zgłoszenie ustawione jako bieżące",
     "failed_to_open_maps": "Nie udało się otworzyć aplikacji map",
     "failed_to_set_current_call": "Nie udało się ustawić zgłoszenia jako bieżące",
+    "legend": {
+      "built_in_unit_statuses": "Wbudowane statusy jednostek",
+      "button": "Legenda mapy",
+      "calls": "Zgłoszenia",
+      "error": "Nie udało się wczytać legendy mapy.",
+      "hydrant": "Hydrant",
+      "list_separator": ", ",
+      "loading": "Wczytywanie legendy mapy…",
+      "name_list": "{{label}}: {{names}}",
+      "no_call_type": "Zgłoszenia bez typu",
+      "no_role_icon": "Członkowie bez ikony roli",
+      "no_unit_type": "Jednostki bez typu",
+      "other": "Stacje i punkty zainteresowania",
+      "other_note": "Te ikony nie zmieniają się wraz ze statusem.",
+      "other_with_hydrants": "Stacje, hydranty i punkty zainteresowania",
+      "personnel": "Personel",
+      "personnel_note": "Członek pokazuje ikonę pierwszej posiadanej roli, w kolejności ról, która ją ma. Członek „W jednostce” przyjmuje kolor statusu swojej jednostki.",
+      "priorities": "Priorytety",
+      "priority_colors": "Kolory priorytetów",
+      "priority_unknown": "Brak znaczenia",
+      "station": "Stacja",
+      "status_colors": "Kolory statusów",
+      "statuses": "Statusy: {{name}}",
+      "style": {
+        "available": "Dostępny",
+        "delayed": "Przerwa",
+        "dispatched": "Zadysponowany",
+        "emergency": "Nagły",
+        "high": "Wysoki",
+        "low": "Niski",
+        "medium": "Średni",
+        "onscene": "Na miejscu",
+        "responding": "W drodze",
+        "returning": "Powrót",
+        "staging": "Strefa wyczekiwania i gotowość",
+        "transporting": "W transporcie",
+        "unavailable": "Niedostępny",
+        "unknown": "Brak znaczenia lub statusu"
+      },
+      "title": "Legenda ikon mapy",
+      "units": "Jednostki"
+    },
     "lock_map": "Zablokuj mapę na jednostce",
     "no_location_for_routing": "Brak danych lokalizacji do nawigacji",
     "pin_address": "Address",
@@ -1953,6 +2061,20 @@
     "modern_notification_sounds": "Nowoczesne dźwięki powiadomień",
     "modern_notification_sounds_description": "Używaj nowego, nowoczesnego zestawu dźwięków powiadomień push. Wyłącz, aby używać klasycznych dźwięków.",
     "more": "Więcej",
+    "navigation_app": {
+      "apple_maps": "Mapy Apple",
+      "default": "Domyślna urządzenia",
+      "description": "Aplikacja, którą to urządzenie otwiera po rozpoczęciu nawigacji do zgłoszenia, celu lub pinezki na mapie. Niektóre aplikacje pokazują tylko lokalizację zamiast wyznaczać trasę.",
+      "gaia_gps": "Gaia GPS",
+      "google_maps": "Mapy Google",
+      "here_wego": "HERE WeGo",
+      "mapquest": "MapQuest",
+      "onx_offroad": "onX Offroad",
+      "organic_maps": "Organic Maps",
+      "osmand": "OsmAnd",
+      "title": "Aplikacja nawigacyjna",
+      "waze": "Waze"
+    },
     "no_units_available": "Brak dostępnych jednostek",
     "no_units_available_help": "Nie przypisano Ci żadnych jednostek. Poproś administratora jednostki o dodanie Cię do grupy stacji.",
     "none_selected": "Nic nie wybrano",

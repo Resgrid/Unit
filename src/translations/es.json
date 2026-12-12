@@ -1093,6 +1093,64 @@
       "message": "Por favor, comprueba tu nombre de usuario y contraseña e inténtalo de nuevo.",
       "title": "Inicio de sesión fallido"
     },
+    "errors": {
+      "account_disabled": {
+        "message": "Su departamento ha deshabilitado su cuenta. Contacte con el administrador de su departamento para que la vuelva a habilitar.",
+        "title": "Cuenta deshabilitada"
+      },
+      "account_locked": {
+        "message": "Su cuenta está bloqueada. Contacte con el administrador de su departamento para que la desbloquee.",
+        "title": "Cuenta bloqueada"
+      },
+      "account_locked_out": {
+        "message": "Su cuenta se bloqueó tras demasiados intentos de inicio de sesión fallidos. Espere {{minutes}} min y vuelva a intentarlo. Si olvidó su contraseña, restablézcala desde el sitio web de Resgrid antes de volver a intentarlo.",
+        "title": "Cuenta bloqueada temporalmente"
+      },
+      "account_not_activated": {
+        "message": "Su cuenta aún no se ha activado. Use el correo de invitación de su departamento para terminar de configurarla, o pida al administrador de su departamento que le envíe una nueva invitación.",
+        "title": "Cuenta no activada"
+      },
+      "department_access_denied": {
+        "message": "Su cuenta ya no puede iniciar sesión en este departamento. Contacte con el administrador de su departamento.",
+        "title": "Inicio de sesión no permitido"
+      },
+      "invalid_credentials": {
+        "message": "El usuario o la contraseña que introdujo no son correctos. Las contraseñas distinguen entre mayúsculas y minúsculas, así que compruebe que Bloq Mayús esté desactivado. Si olvidó su contraseña, restablézcala desde el sitio web de Resgrid. Demasiados intentos fallidos bloquearán su cuenta temporalmente.",
+        "title": "Usuario o contraseña incorrectos"
+      },
+      "login_failed": {
+        "message": "Algo salió mal al iniciar sesión. Vuelva a intentarlo. Si sigue ocurriendo, contacte con el administrador de su departamento o con el soporte de Resgrid.",
+        "title": "Error al iniciar sesión"
+      },
+      "maximum_sessions": {
+        "message": "Su departamento ha alcanzado su límite de sesiones iniciadas. Cierre sesión en otro dispositivo, o pida al administrador de su departamento que finalice una sesión sin uso, y vuelva a intentarlo.",
+        "title": "Demasiadas sesiones activas"
+      },
+      "no_department": {
+        "message": "Su cuenta no pertenece a ningún departamento activo. Pida al administrador de su departamento que le añada y vuelva a intentarlo.",
+        "title": "Sin departamento activo"
+      },
+      "rate_limited": {
+        "message": "Se hicieron demasiados intentos de inicio de sesión en poco tiempo. Espere un minuto y vuelva a intentarlo.",
+        "title": "Demasiados intentos"
+      },
+      "server_error": {
+        "message": "{{server}} no pudo completar el inicio de sesión en este momento. Espere unos minutos y vuelva a intentarlo. Si sigue ocurriendo, contacte con el soporte de Resgrid o con el administrador de su servidor.",
+        "title": "Problema del servidor"
+      },
+      "server_not_resgrid": {
+        "message": "{{server}} no respondió como un servidor de Resgrid. Compruebe la dirección del servidor y vuelva a intentarlo.",
+        "title": "Servidor no reconocido"
+      },
+      "server_unreachable": {
+        "message": "No se pudo conectar con {{server}}. Compruebe su conexión a internet y que esté seleccionado el servidor correcto, y vuelva a intentarlo.",
+        "title": "No se puede contactar con el servidor"
+      },
+      "sso_required": {
+        "message": "Su departamento requiere inicio de sesión único. Use el botón SSO para iniciar sesión con la cuenta de su organización en lugar de una contraseña.",
+        "title": "Se requiere inicio de sesión único"
+      }
+    },
     "hide_password": "Ocultar contraseña",
     "login": "Iniciar sesión",
     "login_button": "Iniciar sesión",
@@ -1103,6 +1161,14 @@
     "or_sign_in_with_password": "o inicia sesión con contraseña",
     "password": "Contraseña",
     "password_placeholder": "Introduce tu contraseña",
+    "server": {
+      "change_hint": "Abre la selección de servidor",
+      "custom_host": "Personalizado ({{host}})",
+      "eu_central": "UE Central",
+      "label": "Servidor:",
+      "signing_in_to": "Iniciando sesión en {{server}}",
+      "us_west": "EE. UU. Oeste"
+    },
     "show_password": "Mostrar contraseña",
     "sso_button": "Iniciar sesión con SSO",
     "sso_department": "SSO proporcionado por {{name}}",
@@ -1124,6 +1190,48 @@
     "call_set_as_current": "Llamada establecida como llamada actual",
     "failed_to_open_maps": "Error al abrir la aplicación de mapas",
     "failed_to_set_current_call": "Error al establecer la llamada como llamada actual",
+    "legend": {
+      "built_in_unit_statuses": "Estados de unidad integrados",
+      "button": "Leyenda del mapa",
+      "calls": "Llamadas",
+      "error": "No se pudo cargar la leyenda del mapa.",
+      "hydrant": "Hidrante",
+      "list_separator": ", ",
+      "loading": "Cargando la leyenda del mapa…",
+      "name_list": "{{label}}: {{names}}",
+      "no_call_type": "Llamadas sin tipo",
+      "no_role_icon": "Miembros sin icono de rol",
+      "no_unit_type": "Unidades sin tipo",
+      "other": "Estaciones y puntos de interés",
+      "other_note": "Estos iconos no cambian con el estado.",
+      "other_with_hydrants": "Estaciones, hidrantes y puntos de interés",
+      "personnel": "Personal",
+      "personnel_note": "Un miembro muestra el icono del primer rol que tiene, en el orden de roles, que tenga uno. Un miembro «En unidad» toma el color del estado de su unidad.",
+      "priorities": "Prioridades",
+      "priority_colors": "Colores de prioridad",
+      "priority_unknown": "Sin significado",
+      "station": "Estación",
+      "status_colors": "Colores de estado",
+      "statuses": "Estados: {{name}}",
+      "style": {
+        "available": "Disponible",
+        "delayed": "En descanso",
+        "dispatched": "Despachado",
+        "emergency": "Emergencia",
+        "high": "Alta",
+        "low": "Baja",
+        "medium": "Media",
+        "onscene": "En el lugar",
+        "responding": "En respuesta",
+        "returning": "Regresando",
+        "staging": "Concentración y espera",
+        "transporting": "Trasladando",
+        "unavailable": "No disponible",
+        "unknown": "Sin significado o sin estado"
+      },
+      "title": "Leyenda de iconos del mapa",
+      "units": "Unidades"
+    },
     "lock_map": "Bloquear el mapa en la unidad",
     "no_location_for_routing": "No hay datos de ubicación disponibles para el enrutamiento",
     "pin_address": "Address",
@@ -1953,6 +2061,20 @@
     "modern_notification_sounds": "Sonidos de notificación modernos",
     "modern_notification_sounds_description": "Usa el nuevo conjunto de sonidos modernos para las notificaciones push. Desactívalo para usar los sonidos clásicos.",
     "more": "Más",
+    "navigation_app": {
+      "apple_maps": "Mapas de Apple",
+      "default": "Predeterminada del dispositivo",
+      "description": "La aplicación que abre este dispositivo cuando inicia la navegación hacia una llamada, un destino o un marcador del mapa. Algunas aplicaciones solo muestran la ubicación en lugar de iniciar una ruta.",
+      "gaia_gps": "Gaia GPS",
+      "google_maps": "Google Maps",
+      "here_wego": "HERE WeGo",
+      "mapquest": "MapQuest",
+      "onx_offroad": "onX Offroad",
+      "organic_maps": "Organic Maps",
+      "osmand": "OsmAnd",
+      "title": "Aplicación de navegación",
+      "waze": "Waze"
+    },
     "no_units_available": "No hay unidades disponibles",
     "no_units_available_help": "No tienes unidades asignadas. Pide al administrador de tu departamento que te añada al grupo de estación de una unidad.",
     "none_selected": "Ninguna seleccionada",

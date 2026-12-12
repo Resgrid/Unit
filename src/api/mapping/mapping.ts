@@ -1,16 +1,17 @@
 import { type FeatureCollection } from 'geojson';
 
-import { legacyIndoorZoneFeatures } from '@/lib/indoor-map-geometry';
 import { getBaseApiUrl } from '@/lib/storage/app';
 import { type GetMapDataAndMarkersResult } from '@/models/v4/mapping/getMapDataAndMarkersResult';
+import { type GetMapIconLegendResult } from '@/models/v4/mapping/getMapIconLegendResult';
 import { type GetMapLayersResult } from '@/models/v4/mapping/getMapLayersResult';
-import { type IndoorMapFloorResultData, type IndoorMapResultData } from '@/models/v4/mapping/indoorMapResultData';
-import { type ActiveLayerSummary } from '@/models/v4/mapping/mappingResults';
 import {
+  type GetAllActiveLayersResult,
   type GetCustomMapLayerResult,
   type GetCustomMapResult,
   type GetCustomMapsResult,
+  type GetGeoJSONResult,
   type GetIndoorMapFloorResult,
+  type GetIndoorMapResult,
   type GetIndoorMapsResult,
   type SearchAllMapFeaturesResult,
   type SearchCustomMapRegionsResult,
@@ -19,14 +20,12 @@ import {
 import { type PoiResult, type PoisResult, type PoiTypesResult } from '@/models/v4/mapping/poiResults';
 
 import { createCachedApiEndpoint } from '../common/cached-client';
-import { api, createApiEndpoint } from '../common/client';
+import { createApiEndpoint } from '../common/client';
 
 const getMayLayersApi = createApiEndpoint('/Mapping/GetMayLayers');
 const getMapDataAndMarkersApi = createApiEndpoint('/Mapping/GetMapDataAndMarkers');
-const getPoiApi = createCachedApiEndpoint('/Mapping/GetPoi', {
-  ttl: 5 * 60 * 1000,
-  enabled: true,
-});
+// Not cached: the legend follows the department's types, statuses, priorities and uploads, so every open asks again.
+const getMapIconLegendApi = createApiEndpoint('/Mapping/GetMapIconLegend');
 const getPoisApi = createCachedApiEndpoint('/Mapping/GetPois', {
   ttl: 5 * 60 * 1000,
   enabled: true,
@@ -51,6 +50,18 @@ const getCustomMapsApi = createCachedApiEndpoint('/Mapping/GetCustomMaps', {
 });
 const searchCustomMapRegionsApi = createApiEndpoint('/Mapping/SearchCustomMapRegions');
 
+/**
+ * The GeoJSON endpoints return a raw `application/geo+json` FeatureCollection body
+ * (not the standard v4 `{ Data: ... }` envelope). Accept either shape.
+ */
+const unwrapGeoJSON = (body: unknown): FeatureCollection => {
+  const asAny = body as { type?: string; Data?: FeatureCollection };
+  if (asAny?.type === 'FeatureCollection') {
+    return body as FeatureCollection;
+  }
+  return asAny?.Data ?? { type: 'FeatureCollection', features: [] };
+};
+
 // Discovery endpoints
 const getAllActiveLayersApi = createCachedApiEndpoint('/Mapping/GetAllActiveLayers', {
   ttl: 5 * 60 * 1000,
@@ -62,6 +73,12 @@ const searchAllMapFeaturesApi = createApiEndpoint('/Mapping/SearchAllMapFeatures
 
 export const getMapDataAndMarkers = async (signal?: AbortSignal) => {
   const response = await getMapDataAndMarkersApi.get<GetMapDataAndMarkersResult>(undefined, signal);
+  return response.data;
+};
+
+/** The department's map icon legend: every call, unit, personnel and POI icon the map can draw, and the colour styles. */
+export const getMapIconLegend = async (signal?: AbortSignal) => {
+  const response = await getMapIconLegendApi.get<GetMapIconLegendResult>(undefined, signal);
   return response.data;
 };
 
@@ -83,10 +100,9 @@ export const getPois = async (poiTypeId?: number, destinationOnly?: boolean) => 
   return response.data;
 };
 
+// The id-scoped endpoints below are path routes on the server (`/{id}`), so each call builds its own endpoint.
 export const getPoi = async (poiId: number | string) => {
-  const response = await getPoiApi.get<PoiResult>({
-    poiId: encodeURIComponent(String(poiId)),
-  });
+  const response = await createCachedApiEndpoint(`/Mapping/GetPoi/${encodeURIComponent(String(poiId))}`, { ttl: 5 * 60 * 1000, enabled: true }).get<PoiResult>();
   return response.data;
 };
 
@@ -108,28 +124,18 @@ export const getIndoorMaps = async () => {
 };
 
 export const getIndoorMap = async (mapId: string) => {
-  type CoreMap = IndoorMapResultData & { BoundsNELat: number; BoundsNELon: number; BoundsSWLat: number; BoundsSWLon: number };
-  const response = await api.get<{ Data: { Map: CoreMap; Floors: IndoorMapFloorResultData[] } }>(`/Mapping/GetIndoorMap/${encodeURIComponent(mapId)}`);
-  const { Map: map, Floors: floors } = response.data.Data;
-  return { ...response.data, Data: { ...map, Floors: floors, BoundsNELatitude: map.BoundsNELat, BoundsNELongitude: map.BoundsNELon, BoundsSWLatitude: map.BoundsSWLat, BoundsSWLongitude: map.BoundsSWLon } };
-};
-
-export const getIndoorMapFloor = async (floorId: string) => {
-  const response = await api.get<GetIndoorMapFloorResult>(`/Mapping/GetIndoorMapFloor/${encodeURIComponent(floorId)}`);
+  const response = await createApiEndpoint(`/Mapping/GetIndoorMap/${encodeURIComponent(mapId)}`).get<GetIndoorMapResult>();
   return response.data;
 };
 
-export const getIndoorMapZonesGeoJSON = async (floorId: string) => {
-  const response = await api.get<FeatureCollection>(`/Mapping/GetIndoorMapZonesGeoJSON/${encodeURIComponent(floorId)}`);
-  if (response.data.type !== 'FeatureCollection' || !Array.isArray(response.data.features)) throw new Error('Invalid GeoJSON feature collection');
-  if (response.data.features.length > 0) return { Data: response.data };
-  // Legacy Core floor-editor regions may retain georeferenced coordinate rings
-  // in PixelGeometry. Accept only a geographic ring around its stored geo centre;
-  // ordinary image-pixel coordinates are deliberately not projected or invented.
-  const floor = await getIndoorMapFloor(floorId);
-  const zones = floor.Data.Zones as unknown as Record<string, unknown>[];
-  const features = legacyIndoorZoneFeatures(zones);
-  return { Data: { type: 'FeatureCollection' as const, features } };
+export const getIndoorMapFloor = async (floorId: string) => {
+  const response = await createApiEndpoint(`/Mapping/GetIndoorMapFloor/${encodeURIComponent(floorId)}`).get<GetIndoorMapFloorResult>();
+  return response.data;
+};
+
+export const getIndoorMapZonesGeoJSON = async (floorId: string): Promise<GetGeoJSONResult> => {
+  const response = await createApiEndpoint(`/Mapping/GetIndoorMapZonesGeoJSON/${encodeURIComponent(floorId)}`).get<unknown>();
+  return { Data: unwrapGeoJSON(response.data) } as GetGeoJSONResult;
 };
 
 export const searchIndoorLocations = async (term: string, mapId?: string) => {
@@ -155,48 +161,30 @@ export const getNearbyIndoorMaps = async (lat: number, lon: number, radiusMeters
 export const getCustomMaps = async (type?: number) => {
   const params: Record<string, unknown> = {};
   if (type !== undefined) {
-    params.type = type;
+    params.type = encodeURIComponent(type);
   }
   const response = await getCustomMapsApi.get<GetCustomMapsResult>(params);
   return response.data;
 };
 
 export const getCustomMap = async (mapId: string) => {
-  const { data } = await api.get<GetCustomMapResult>(`/Mapping/GetCustomMap/${encodeURIComponent(mapId)}`);
-  const layers = data.Data.Layers;
-  const images = layers.filter((layer) => layer.HasImage && !layer.IsTiled && !layer.MercatorTileUrl);
-  const imageUrls = images.map((layer) => getCustomMapLayerImageUrl(layer.IndoorMapFloorId));
-  const signed = imageUrls.length ? await signMapResourceUrls(imageUrls) : [];
-  return {
-    ...data,
-    Data: {
-      ...data.Data.Map,
-      Layers: await Promise.all(
-        layers.map(async (layer) => ({
-          ...layer,
-          signedImageUrl: signed.find((item) => item.Url === getCustomMapLayerImageUrl(layer.IndoorMapFloorId))?.SignedUrl ?? undefined,
-          regions: (await getCustomMapRegionsGeoJSON(layer.IndoorMapFloorId)).Data,
-        }))
-      ),
-    },
-  };
-};
-
-export const getCustomMapLayer = async (layerId: string) => {
-  const response = await api.get<GetCustomMapLayerResult>(`/Mapping/GetCustomMapLayer/${encodeURIComponent(layerId)}`);
+  const response = await createApiEndpoint(`/Mapping/GetCustomMap/${encodeURIComponent(mapId)}`).get<GetCustomMapResult>();
   return response.data;
 };
 
-export const getMapLayerGeoJSON = async (layerId: string) => {
-  const response = await api.get<FeatureCollection>(`/Mapping/GetMapLayerGeoJSON/${encodeURIComponent(layerId)}`);
-  if (response.data.type !== 'FeatureCollection' || !Array.isArray(response.data.features)) throw new Error('Invalid GeoJSON feature collection');
-  return { Data: response.data };
+export const getCustomMapLayer = async (layerId: string) => {
+  const response = await createApiEndpoint(`/Mapping/GetCustomMapLayer/${encodeURIComponent(layerId)}`).get<GetCustomMapLayerResult>();
+  return response.data;
 };
 
-export const getCustomMapRegionsGeoJSON = async (layerId: string) => {
-  const response = await api.get<FeatureCollection>(`/Mapping/GetCustomMapRegionsGeoJSON/${encodeURIComponent(layerId)}`);
-  if (response.data.type !== 'FeatureCollection' || !Array.isArray(response.data.features)) throw new Error('Invalid GeoJSON feature collection');
-  return { Data: response.data };
+export const getMapLayerGeoJSON = async (layerId: string): Promise<GetGeoJSONResult> => {
+  const response = await createApiEndpoint(`/Mapping/GetMapLayerGeoJSON/${encodeURIComponent(layerId)}`).get<unknown>();
+  return { Data: unwrapGeoJSON(response.data) } as GetGeoJSONResult;
+};
+
+export const getCustomMapRegionsGeoJSON = async (layerId: string): Promise<GetGeoJSONResult> => {
+  const response = await createApiEndpoint(`/Mapping/GetCustomMapRegionsGeoJSON/${encodeURIComponent(layerId)}`).get<unknown>();
+  return { Data: unwrapGeoJSON(response.data) } as GetGeoJSONResult;
 };
 
 export const searchCustomMapRegions = async (term: string, layerId?: string) => {
@@ -211,9 +199,8 @@ export const searchCustomMapRegions = async (term: string, layerId?: string) => 
 // --- Discovery & Search ---
 
 export const getAllActiveLayers = async () => {
-  type CoreLayer = Omit<ActiveLayerSummary, 'LayerId' | 'Source'> & { Id: string; LayerSource: ActiveLayerSummary['Source'] };
-  const response = await getAllActiveLayersApi.get<{ Data: CoreLayer[] }>();
-  return { ...response.data, Data: response.data.Data.map((layer) => ({ ...layer, LayerId: layer.Id, Source: layer.LayerSource })) };
+  const response = await getAllActiveLayersApi.get<GetAllActiveLayersResult>();
+  return response.data;
 };
 
 export const searchAllMapFeatures = async (term: string, type?: 'all' | 'indoor' | 'custom') => {
@@ -237,18 +224,4 @@ export const getCustomMapLayerImageUrl = (layerId: string): string => {
 
 export const getCustomMapTileUrl = (layerId: string): string => {
   return `${getBaseApiUrl()}/Mapping/GetCustomMapTile/${encodeURIComponent(layerId)}/{z}/{x}/{y}`;
-};
-
-// Native/web map image sources cannot attach the API bearer header. Request an
-// existing department-scoped signed resource URL; do not fall back to public access.
-const signMapResourceUrls = async (urls: string[]) => {
-  const response = await api.post<{ Data: { Url: string; SignedUrl: string | null }[] }>('/Mapping/SignMapResourceUrls', { Urls: urls });
-  return response.data.Data;
-};
-
-export const getSignedFloorImageUrl = async (floorId: string): Promise<string> => {
-  const url = getFloorImageUrl(floorId);
-  const signed = (await signMapResourceUrls([url])).find((item) => item.Url === url)?.SignedUrl;
-  if (!signed) throw new Error('Floor image access is unavailable');
-  return signed;
 };

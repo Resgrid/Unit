@@ -1093,6 +1093,64 @@
       "message": "Please check your username and password and try again.",
       "title": "Login Failed"
     },
+    "errors": {
+      "account_disabled": {
+        "message": "Your account has been disabled by your department. Contact your department administrator to have it re-enabled.",
+        "title": "Account disabled"
+      },
+      "account_locked": {
+        "message": "Your account is locked. Contact your department administrator to have it unlocked.",
+        "title": "Account locked"
+      },
+      "account_locked_out": {
+        "message": "Your account was locked after too many failed sign-in attempts. Wait {{minutes}} min and try again. If you forgot your password, reset it from the Resgrid website before trying again.",
+        "title": "Account temporarily locked"
+      },
+      "account_not_activated": {
+        "message": "Your account hasn't been activated yet. Use the invitation email from your department to finish setting it up, or ask your department administrator to send a new invitation.",
+        "title": "Account not activated"
+      },
+      "department_access_denied": {
+        "message": "Your account is no longer allowed to sign in to this department. Contact your department administrator.",
+        "title": "Sign-in not allowed"
+      },
+      "invalid_credentials": {
+        "message": "The username or password you entered is incorrect. Passwords are case-sensitive, so check that Caps Lock is off. If you forgot your password, reset it from the Resgrid website. Too many failed attempts will temporarily lock your account.",
+        "title": "Incorrect username or password"
+      },
+      "login_failed": {
+        "message": "Something went wrong while signing in. Try again. If it keeps happening, contact your department administrator or Resgrid support.",
+        "title": "Sign-in failed"
+      },
+      "maximum_sessions": {
+        "message": "Your department has reached its limit of signed-in sessions. Sign out on another device, or ask your department administrator to end an unused session, then try again.",
+        "title": "Too many active sessions"
+      },
+      "no_department": {
+        "message": "Your account isn't a member of an active department. Ask your department administrator to add you, then try again.",
+        "title": "No active department"
+      },
+      "rate_limited": {
+        "message": "Too many sign-in attempts were made in a short time. Wait a minute and try again.",
+        "title": "Too many attempts"
+      },
+      "server_error": {
+        "message": "{{server}} couldn't complete the sign-in right now. Wait a few minutes and try again. If it keeps happening, contact Resgrid support or your server administrator.",
+        "title": "Server problem"
+      },
+      "server_not_resgrid": {
+        "message": "{{server}} didn't respond like a Resgrid server. Check the server address and try again.",
+        "title": "Server not recognized"
+      },
+      "server_unreachable": {
+        "message": "Couldn't connect to {{server}}. Check your internet connection and that the right server is selected, then try again.",
+        "title": "Can't reach the server"
+      },
+      "sso_required": {
+        "message": "Your department requires single sign-on. Use the SSO button to sign in with your organization's account instead of a password.",
+        "title": "Single sign-on required"
+      }
+    },
     "hide_password": "Hide password",
     "login": "Login",
     "login_button": "Sign In",
@@ -1103,6 +1161,14 @@
     "or_sign_in_with_password": "or sign in with password",
     "password": "Password",
     "password_placeholder": "Enter your password",
+    "server": {
+      "change_hint": "Opens the server selection",
+      "custom_host": "Custom ({{host}})",
+      "eu_central": "EU Central",
+      "label": "Server:",
+      "signing_in_to": "Signing in to {{server}}",
+      "us_west": "US West"
+    },
     "show_password": "Show password",
     "sso_button": "Sign in with SSO",
     "sso_department": "SSO provided by {{name}}",
@@ -1124,6 +1190,48 @@
     "call_set_as_current": "Call set as current call",
     "failed_to_open_maps": "Failed to open maps application",
     "failed_to_set_current_call": "Failed to set call as current call",
+    "legend": {
+      "built_in_unit_statuses": "Built-in unit statuses",
+      "button": "Map legend",
+      "calls": "Calls",
+      "error": "Could not load the map legend.",
+      "hydrant": "Hydrant",
+      "list_separator": ", ",
+      "loading": "Loading map legend…",
+      "name_list": "{{label}}: {{names}}",
+      "no_call_type": "Calls with no type",
+      "no_role_icon": "Members with no role icon",
+      "no_unit_type": "Units with no type",
+      "other": "Stations and points of interest",
+      "other_note": "These icons do not change with status.",
+      "other_with_hydrants": "Stations, hydrants and points of interest",
+      "personnel": "Personnel",
+      "personnel_note": "A member shows the icon of the first role they hold, in role order, that has one. A member On Unit takes the color of their unit's status.",
+      "priorities": "Priorities",
+      "priority_colors": "Priority colors",
+      "priority_unknown": "No meaning",
+      "station": "Station",
+      "status_colors": "Status colors",
+      "statuses": "Statuses: {{name}}",
+      "style": {
+        "available": "Available",
+        "delayed": "On break",
+        "dispatched": "Dispatched",
+        "emergency": "Emergency",
+        "high": "High",
+        "low": "Low",
+        "medium": "Medium",
+        "onscene": "On scene",
+        "responding": "Responding",
+        "returning": "Returning",
+        "staging": "Staging and standby",
+        "transporting": "Transporting",
+        "unavailable": "Unavailable",
+        "unknown": "No meaning or no status"
+      },
+      "title": "Map Icon Legend",
+      "units": "Units"
+    },
     "lock_map": "Lock map to unit",
     "no_location_for_routing": "No location data available for routing",
     "pin_address": "Address",
@@ -1953,6 +2061,20 @@
     "modern_notification_sounds": "Modern Notification Sounds",
     "modern_notification_sounds_description": "Use the new modern sound set for push notifications. Turn this off to use the classic sounds.",
     "more": "More",
+    "navigation_app": {
+      "apple_maps": "Apple Maps",
+      "default": "Device default",
+      "description": "The app this device opens when you start navigation to a call, destination or map pin. Some apps only show the location instead of starting a route.",
+      "gaia_gps": "Gaia GPS",
+      "google_maps": "Google Maps",
+      "here_wego": "HERE WeGo",
+      "mapquest": "MapQuest",
+      "onx_offroad": "onX Offroad",
+      "organic_maps": "Organic Maps",
+      "osmand": "OsmAnd",
+      "title": "Navigation App",
+      "waze": "Waze"
+    },
     "no_units_available": "No units available",
     "no_units_available_help": "No units are assigned to you. Ask your department administrator to add you to a unit's station group.",
     "none_selected": "None Selected",

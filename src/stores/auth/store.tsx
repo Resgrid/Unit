@@ -8,6 +8,7 @@ import { logger } from '@/lib/logging';
 
 import { loginRequest, ssoExternalTokenRequest } from '../../lib/auth/api';
 import { decodeJwtPayload, getJwtExpiryMs } from '../../lib/auth/jwt';
+import { isLoginErrorCode } from '../../lib/auth/login-errors';
 import { refreshTokenSingleFlight } from '../../lib/auth/refresh-lock';
 import { runSessionCleanup } from '../../lib/auth/session-cleanup';
 import { runSignOutHooks } from '../../lib/auth/sign-out-hooks';
@@ -94,6 +95,7 @@ const useAuthStore = create<AuthState>()(
       refreshTokenExpiresOn: null,
       status: 'idle',
       error: null,
+      loginFailure: null,
       profile: null,
       userId: null,
       isFirstTime: true,
@@ -103,7 +105,8 @@ const useAuthStore = create<AuthState>()(
       pendingRecoveryCodes: null,
       login: async (credentials: LoginCredentials) => {
         try {
-          set({ status: 'loading' });
+          // A previous password failure's reason goes with it; an MFA code (invalid_totp) stays until the retry answers.
+          set({ status: 'loading', loginFailure: null, ...(isLoginErrorCode(get().error) ? { error: null } : {}) });
           const response = await loginRequest(credentials);
 
           if (response.successful) {
@@ -169,15 +172,23 @@ const useAuthStore = create<AuthState>()(
               mfaChallenge: { kind: 'legacy', methods: ['totp'], enrolled: ['totp'], preferred: 'totp', expiresAt: null, source: 'password' },
             });
           } else {
+            const failure = response.failure ?? { code: 'login_failed' };
             set({
               status: 'error',
-              error: response.message,
+              error: failure.code,
+              loginFailure: failure,
             });
           }
         } catch (error) {
+          // An unreadable token response is the server's fault, not the member's; the detail stays in the log.
+          logger.error({
+            message: 'Login: Exception caught',
+            context: { error: error instanceof Error ? error.message : String(error) },
+          });
           set({
             status: 'error',
-            error: error instanceof Error ? error.message : 'Login failed',
+            error: 'login_failed',
+            loginFailure: { code: 'login_failed' },
           });
         }
       },
@@ -316,6 +327,7 @@ const useAuthStore = create<AuthState>()(
             status: 'signedOut',
             // Why the session ended, when the screen should say (a shared shift that ran out); otherwise nothing.
             error: typeof reason === 'string' ? reason : null,
+            loginFailure: null,
             profile: null,
             // Clearing the user id is what drops the API cache scope; leaving it set keeps this user's
             // cache keys live for whoever signs in next on the same device.
@@ -423,7 +435,7 @@ const useAuthStore = create<AuthState>()(
           }
           if (isRefreshCredentialRejection(error)) {
             // The token endpoint explicitly rejected the refresh token
-            // (400 invalid_grant / 401) — credentials are known-bad, log out.
+            // (a 400/401 invalid_grant) — credentials are known-bad, log out.
             logger.error({
               message: 'Token refresh rejected by server, logging out user',
               context: { error },
@@ -432,9 +444,9 @@ const useAuthStore = create<AuthState>()(
             return false;
           }
 
-          // Everything else is transient (offline, timeout, 5xx, 429) — keep the
-          // session and retry, otherwise a backend incident logs out every
-          // active responder at once.
+          // Everything else is transient (offline, timeout, 5xx, 429, other
+          // OAuth errors) — keep the session and retry, otherwise a backend
+          // incident logs out every active responder at once.
           logger.warn({
             message: 'Token refresh failed transiently, will retry',
             context: { error },
@@ -553,8 +565,8 @@ type PersistedSession = Pick<AuthState, 'accessToken' | 'refreshToken' | 'refres
  * - Refresh token only: nothing to call the API with, so show 'loading' while
  *   refreshing immediately (no fixed delay).
  * - Transient refresh failures keep the session (refreshAccessToken retries
- *   every 30s); only a definitive credential rejection (400/401 from
- *   /connect/token) logs the user out.
+ *   every 30s); only a definitive credential rejection (a 400/401
+ *   invalid_grant from /connect/token) logs the user out.
  */
 export const restoreSession = (state: PersistedSession | undefined): void => {
   if (!state || !state.refreshToken) {

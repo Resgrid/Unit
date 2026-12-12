@@ -1093,6 +1093,64 @@
       "message": "Kontrollera ditt användarnamn och lösenord och försök igen.",
       "title": "Inloggningen misslyckades"
     },
+    "errors": {
+      "account_disabled": {
+        "message": "Ditt konto har inaktiverats av din organisation. Kontakta din organisations administratör för att få det aktiverat igen.",
+        "title": "Kontot är inaktiverat"
+      },
+      "account_locked": {
+        "message": "Ditt konto är låst. Kontakta din organisations administratör för att få det upplåst.",
+        "title": "Kontot är låst"
+      },
+      "account_locked_out": {
+        "message": "Ditt konto låstes efter för många misslyckade inloggningsförsök. Vänta {{minutes}} min och försök igen. Om du har glömt ditt lösenord, återställ det på Resgrids webbplats innan du försöker igen.",
+        "title": "Kontot är tillfälligt låst"
+      },
+      "account_not_activated": {
+        "message": "Ditt konto har inte aktiverats än. Använd inbjudningsmejlet från din organisation för att slutföra konfigurationen, eller be din organisations administratör att skicka en ny inbjudan.",
+        "title": "Kontot är inte aktiverat"
+      },
+      "department_access_denied": {
+        "message": "Ditt konto får inte längre logga in i den här organisationen. Kontakta din organisations administratör.",
+        "title": "Inloggning inte tillåten"
+      },
+      "invalid_credentials": {
+        "message": "Användarnamnet eller lösenordet du angav är fel. Lösenord är skiftlägeskänsliga, så kontrollera att Caps Lock är avstängt. Om du har glömt ditt lösenord kan du återställa det på Resgrids webbplats. För många misslyckade försök låser ditt konto tillfälligt.",
+        "title": "Fel användarnamn eller lösenord"
+      },
+      "login_failed": {
+        "message": "Något gick fel vid inloggningen. Försök igen. Om det fortsätter, kontakta din organisations administratör eller Resgrids support.",
+        "title": "Inloggningen misslyckades"
+      },
+      "maximum_sessions": {
+        "message": "Din organisation har nått sin gräns för inloggade sessioner. Logga ut på en annan enhet, eller be din organisations administratör att avsluta en oanvänd session, och försök sedan igen.",
+        "title": "För många aktiva sessioner"
+      },
+      "no_department": {
+        "message": "Ditt konto är inte medlem i någon aktiv organisation. Be din organisations administratör att lägga till dig och försök sedan igen.",
+        "title": "Ingen aktiv organisation"
+      },
+      "rate_limited": {
+        "message": "För många inloggningsförsök gjordes på kort tid. Vänta en minut och försök igen.",
+        "title": "För många försök"
+      },
+      "server_error": {
+        "message": "{{server}} kunde inte slutföra inloggningen just nu. Vänta några minuter och försök igen. Om det fortsätter, kontakta Resgrids support eller din serveradministratör.",
+        "title": "Serverproblem"
+      },
+      "server_not_resgrid": {
+        "message": "{{server}} svarade inte som en Resgrid-server. Kontrollera serveradressen och försök igen.",
+        "title": "Servern känns inte igen"
+      },
+      "server_unreachable": {
+        "message": "Det gick inte att ansluta till {{server}}. Kontrollera din internetanslutning och att rätt server är vald, och försök sedan igen.",
+        "title": "Servern kan inte nås"
+      },
+      "sso_required": {
+        "message": "Din organisation kräver enkel inloggning. Använd SSO-knappen för att logga in med din organisations konto i stället för ett lösenord.",
+        "title": "Enkel inloggning krävs"
+      }
+    },
     "hide_password": "Dölj lösenord",
     "login": "Logga in",
     "login_button": "Logga in",
@@ -1103,6 +1161,14 @@
     "or_sign_in_with_password": "eller logga in med lösenord",
     "password": "Lösenord",
     "password_placeholder": "Ange ditt lösenord",
+    "server": {
+      "change_hint": "Öppnar serverval",
+      "custom_host": "Anpassad ({{host}})",
+      "eu_central": "EU Central",
+      "label": "Server:",
+      "signing_in_to": "Loggar in på {{server}}",
+      "us_west": "USA Väst"
+    },
     "show_password": "Visa lösenord",
     "sso_button": "Logga in med SSO",
     "sso_department": "SSO tillhandahållet av {{name}}",
@@ -1124,6 +1190,48 @@
     "call_set_as_current": "Samtal angett som aktuellt samtal",
     "failed_to_open_maps": "Det gick inte att öppna kartappen",
     "failed_to_set_current_call": "Det gick inte att ange samtalet som aktuellt",
+    "legend": {
+      "built_in_unit_statuses": "Inbyggda enhetsstatusar",
+      "button": "Kartförklaring",
+      "calls": "Larm",
+      "error": "Det gick inte att läsa in kartförklaringen.",
+      "hydrant": "Brandpost",
+      "list_separator": ", ",
+      "loading": "Läser in kartförklaringen…",
+      "name_list": "{{label}}: {{names}}",
+      "no_call_type": "Larm utan typ",
+      "no_role_icon": "Medlemmar utan rollikon",
+      "no_unit_type": "Enheter utan typ",
+      "other": "Stationer och intressepunkter",
+      "other_note": "Dessa ikoner ändras inte med status.",
+      "other_with_hydrants": "Stationer, brandposter och intressepunkter",
+      "personnel": "Personal",
+      "personnel_note": "En medlem visar ikonen för den första roll de har, i rollordning, som har en. En medlem ”På enhet” får färgen för sin enhets status.",
+      "priorities": "Prioriteter",
+      "priority_colors": "Prioritetsfärger",
+      "priority_unknown": "Ingen betydelse",
+      "station": "Station",
+      "status_colors": "Statusfärger",
+      "statuses": "Statusar: {{name}}",
+      "style": {
+        "available": "Tillgänglig",
+        "delayed": "Rast",
+        "dispatched": "Larmad",
+        "emergency": "Akut",
+        "high": "Hög",
+        "low": "Låg",
+        "medium": "Medel",
+        "onscene": "På plats",
+        "responding": "På väg",
+        "returning": "Återvänder",
+        "staging": "Uppställning och beredskap",
+        "transporting": "Transporterar",
+        "unavailable": "Inte tillgänglig",
+        "unknown": "Ingen betydelse eller ingen status"
+      },
+      "title": "Förklaring till kartikoner",
+      "units": "Enheter"
+    },
     "lock_map": "Lås kartan till enheten",
     "no_location_for_routing": "Ingen platsdata tillgänglig för navigering",
     "pin_address": "Address",
@@ -1953,6 +2061,20 @@
     "modern_notification_sounds": "Moderna aviseringsljud",
     "modern_notification_sounds_description": "Använd den nya moderna ljuduppsättningen för push-aviseringar. Stäng av för att använda de klassiska ljuden.",
     "more": "Mer",
+    "navigation_app": {
+      "apple_maps": "Apple Kartor",
+      "default": "Enhetens standard",
+      "description": "Appen som den här enheten öppnar när du startar navigering till ett larm, en destination eller en kartnål. Vissa appar visar bara platsen i stället för att starta en rutt.",
+      "gaia_gps": "Gaia GPS",
+      "google_maps": "Google Maps",
+      "here_wego": "HERE WeGo",
+      "mapquest": "MapQuest",
+      "onx_offroad": "onX Offroad",
+      "organic_maps": "Organic Maps",
+      "osmand": "OsmAnd",
+      "title": "Navigeringsapp",
+      "waze": "Waze"
+    },
     "no_units_available": "Inga enheter tillgängliga",
     "no_units_available_help": "Inga enheter är tilldelade dig. Be din avdelningsadministratör lägga till dig i en enhets stationsgrupp.",
     "none_selected": "Ingen vald",
