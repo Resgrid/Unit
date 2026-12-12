@@ -12,6 +12,7 @@ import { VStack } from '@/components/ui/vstack';
 import { getCheckInTimerStatusColor, getCheckInTimerStatusTranslationKey, isCheckInTimerCritical } from '@/lib/check-in-timer-utils';
 import { logger } from '@/lib/logging';
 import { subscribeToSharedTicker } from '@/lib/shared-ticker';
+import { parseApiUtcDate } from '@/lib/utils';
 import type { CheckInTimerStatusResultData } from '@/models/v4/checkIn/checkInTimerStatusResultData';
 
 interface CheckInTimerCardProps {
@@ -68,7 +69,8 @@ export const CheckInTimerCard: React.FC<CheckInTimerCardProps> = ({ timer, onChe
   const statusLabel = statusTranslationKey ? t(statusTranslationKey) : timer.Status || t('common.unknown');
   const duration = timer.DurationMinutes ? Number(timer.DurationMinutes) : 0;
   const progress = duration > 0 ? Math.min(localElapsed / duration, 1) : 0;
-  const minutesSinceLastCheckIn = timer.LastCheckIn ? differenceInMinutes(new Date(), timer.LastCheckIn) : 0;
+  const lastCheckIn = parseApiUtcDate(timer.LastCheckIn);
+  const minutesSinceLastCheckIn = lastCheckIn ? differenceInMinutes(new Date(), lastCheckIn) : null;
 
   return (
     <Box className="mb-2 rounded-xl border border-outline-100 p-3">
@@ -96,7 +98,7 @@ export const CheckInTimerCard: React.FC<CheckInTimerCardProps> = ({ timer, onChe
 
       <HStack className="mt-1 items-center justify-between">
         <Text className="text-xs text-gray-500">
-          {t('check_in.last_check_in')}: {minutesSinceLastCheckIn} {t('check_in.minutes_ago')}
+          {t('check_in.last_check_in')}: {minutesSinceLastCheckIn === null ? t('common.unknown') : `${minutesSinceLastCheckIn} ${t('check_in.minutes_ago')}`}
         </Text>
         <Text className="text-xs text-gray-500">
           {Math.floor(localElapsed)}/{timer.DurationMinutes} {t('check_in.duration')}

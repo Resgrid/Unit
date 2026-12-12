@@ -1149,6 +1149,7 @@
     "floor": "Piano",
     "floor_count": "{{count}} piani",
     "floor_count_one": "{{count}} piano",
+    "floor_image_unavailable": "La planimetria non è disponibile. Prova a riaprire questo piano.",
     "general": "Generale",
     "indoor": "Interno",
     "indoor_maps": "Mappe interne",

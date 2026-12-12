@@ -1,10 +1,11 @@
+import { Image as FloorPlanImage } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Building2, Search, Send, X } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, View } from 'react-native';
 
-import { getFloorImageUrl } from '@/api/mapping/mapping';
+import { getSignedFloorImageUrl } from '@/api/mapping/mapping';
 import { Loading } from '@/components/common/loading';
 import ZeroState from '@/components/common/zero-state';
 import Mapbox from '@/components/maps/mapbox';
@@ -80,10 +81,57 @@ export default function IndoorMapViewer() {
     }
   }, [selectedZone]);
 
-  const floorImageUrl = useMemo(() => {
-    if (!currentFloorId) return null;
-    return getFloorImageUrl(currentFloorId);
-  }, [currentFloorId]);
+  const [floorImage, setFloorImage] = useState<{ floorId: string; url: string } | null>(null);
+  const floorImageUrl = floorImage?.floorId === currentFloorId ? floorImage.url : null;
+  const [floorImageError, setFloorImageError] = useState(false);
+  useEffect(() => {
+    let current = true;
+    setFloorImage(null);
+    setFloorImageError(false);
+    if (currentFloorId && currentFloor?.HasImage) {
+      getSignedFloorImageUrl(currentFloorId)
+        .then(async (url) => {
+          if (!current) return;
+          if (!(await FloorPlanImage.prefetch(url))) throw new Error('Floor image failed to load');
+          if (current) setFloorImage({ floorId: currentFloorId, url });
+        })
+        .catch(() => {
+          if (current) setFloorImageError(true);
+        });
+    }
+    return () => {
+      current = false;
+    };
+  }, [currentFloorId, currentFloor?.HasImage]);
+
+  const floorBounds = useMemo(() => {
+    const floor = currentFloor;
+    const values = [floor?.BoundsNELat, floor?.BoundsNELon, floor?.BoundsSWLat, floor?.BoundsSWLon];
+    if (
+      values.every((value) => typeof value === 'number' && Number.isFinite(value)) &&
+      floor!.BoundsNELat! > floor!.BoundsSWLat! &&
+      floor!.BoundsNELon! > floor!.BoundsSWLon! &&
+      Math.abs(floor!.BoundsNELat!) <= 90 &&
+      Math.abs(floor!.BoundsSWLat!) <= 90 &&
+      Math.abs(floor!.BoundsNELon!) <= 180 &&
+      Math.abs(floor!.BoundsSWLon!) <= 180
+    ) {
+      return { neLat: floor!.BoundsNELat!, neLon: floor!.BoundsNELon!, swLat: floor!.BoundsSWLat!, swLon: floor!.BoundsSWLon! };
+    }
+    if (!currentIndoorMap) return null;
+    const map = currentIndoorMap;
+    if (
+      ![map.BoundsNELatitude, map.BoundsNELongitude, map.BoundsSWLatitude, map.BoundsSWLongitude].every(Number.isFinite) ||
+      map.BoundsNELatitude <= map.BoundsSWLatitude ||
+      map.BoundsNELongitude <= map.BoundsSWLongitude ||
+      Math.abs(map.BoundsNELatitude) > 90 ||
+      Math.abs(map.BoundsSWLatitude) > 90 ||
+      Math.abs(map.BoundsNELongitude) > 180 ||
+      Math.abs(map.BoundsSWLongitude) > 180
+    )
+      return null;
+    return { neLat: map.BoundsNELatitude, neLon: map.BoundsNELongitude, swLat: map.BoundsSWLatitude, swLon: map.BoundsSWLongitude };
+  }, [currentFloor, currentIndoorMap]);
 
   const filteredZonesGeoJSON = useMemo(() => {
     if (!currentZonesGeoJSON || !zoneSearchQuery.trim()) return currentZonesGeoJSON;
@@ -144,7 +192,7 @@ export default function IndoorMapViewer() {
           <InputSlot className="pl-3">
             <InputIcon as={Search} />
           </InputSlot>
-          <InputField placeholder={t('maps.search_placeholder')} value={zoneSearchQuery} onChangeText={setZoneSearchQuery} />
+          <InputField placeholder={t('maps.search_placeholder')} className="text-typography-900 bg-background-50" value={zoneSearchQuery} onChangeText={setZoneSearchQuery} />
           {zoneSearchQuery ? (
             <InputSlot className="pr-3" onPress={() => setZoneSearchQuery('')}>
               <InputIcon as={X} />
@@ -152,6 +200,8 @@ export default function IndoorMapViewer() {
           ) : null}
         </Input>
       </Box>
+
+      {floorImageError ? <Text className="px-4 py-2 text-error-600">{t('maps.floor_image_unavailable')}</Text> : null}
 
       {/* Map */}
       <View className="flex-1">
@@ -162,15 +212,15 @@ export default function IndoorMapViewer() {
           <Mapbox.Camera zoomLevel={currentIndoorMap.BoundsNELatitude ? 18 : 16} centerCoordinate={[currentIndoorMap.CenterLongitude, currentIndoorMap.CenterLatitude]} animationMode="flyTo" animationDuration={800} />
 
           {/* Floor plan image overlay */}
-          {floorImageUrl && currentFloor && currentIndoorMap.BoundsNELatitude ? (
+          {floorImageUrl && currentFloor && floorBounds ? (
             <Mapbox.ImageSource
               id="floor-image"
               url={floorImageUrl}
               coordinates={[
-                [currentIndoorMap.BoundsSWLongitude, currentIndoorMap.BoundsNELatitude], // NW (top-left)
-                [currentIndoorMap.BoundsNELongitude, currentIndoorMap.BoundsNELatitude], // NE (top-right)
-                [currentIndoorMap.BoundsNELongitude, currentIndoorMap.BoundsSWLatitude], // SE (bottom-right)
-                [currentIndoorMap.BoundsSWLongitude, currentIndoorMap.BoundsSWLatitude], // SW (bottom-left)
+                [floorBounds.swLon, floorBounds.neLat], // NW (top-left)
+                [floorBounds.neLon, floorBounds.neLat], // NE (top-right)
+                [floorBounds.neLon, floorBounds.swLat], // SE (bottom-right)
+                [floorBounds.swLon, floorBounds.swLat], // SW (bottom-left)
               ]}
             >
               <Mapbox.RasterLayer id="floor-raster" style={{ rasterOpacity: currentFloor.Opacity }} />
@@ -183,14 +233,14 @@ export default function IndoorMapViewer() {
               <Mapbox.FillLayer
                 id="zones-fill"
                 style={{
-                  fillColor: ['get', 'color'],
+                  fillColor: ['coalesce', ['get', 'color'], '#3388ff'],
                   fillOpacity: 0.3,
                 }}
               />
               <Mapbox.LineLayer
                 id="zones-line"
                 style={{
-                  lineColor: ['get', 'color'],
+                  lineColor: ['coalesce', ['get', 'color'], '#3388ff'],
                   lineWidth: 2,
                   lineOpacity: 0.8,
                 }}

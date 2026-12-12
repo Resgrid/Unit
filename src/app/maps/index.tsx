@@ -16,7 +16,7 @@ import { Input, InputField, InputIcon, InputSlot } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Text } from '@/components/ui/text';
 import { VStack } from '@/components/ui/vstack';
-import { type CustomMapResultData, CustomMapType } from '@/models/v4/mapping/customMapResultData';
+import { type CustomMapSummary, CustomMapType } from '@/models/v4/mapping/customMapResultData';
 import { type IndoorMapResultData } from '@/models/v4/mapping/indoorMapResultData';
 import { type ActiveLayerSummary } from '@/models/v4/mapping/mappingResults';
 import { useMapsStore } from '@/stores/maps/store';
@@ -30,7 +30,9 @@ export default function MapsHome() {
         return t('maps.outdoor');
       case CustomMapType.Event:
         return t('maps.event');
-      case CustomMapType.General:
+      case CustomMapType.Indoor:
+        return t('maps.indoor');
+      case CustomMapType.Custom:
         return t('maps.general');
       default:
         return t('common.unknown');
@@ -64,8 +66,8 @@ export default function MapsHome() {
     fetchActiveLayers();
   };
 
-  const renderCustomMapCard = (map: CustomMapResultData) => (
-    <Pressable key={map.CustomMapId} onPress={() => router.push(`/maps/custom/${map.CustomMapId}`)}>
+  const renderCustomMapCard = (map: CustomMapSummary) => (
+    <Pressable key={map.IndoorMapId} onPress={() => router.push(`/maps/custom/${map.IndoorMapId}`)}>
       <Card className="mb-3 rounded-xl bg-white p-4 dark:bg-gray-800">
         <HStack className="items-center" space="md">
           <Box className="items-center justify-center rounded-lg bg-blue-100 p-2 dark:bg-blue-900">
@@ -80,7 +82,7 @@ export default function MapsHome() {
             ) : null}
           </VStack>
           <Badge action="info" variant="outline" size="sm">
-            <BadgeText>{getCustomMapTypeLabel(map.Type)}</BadgeText>
+            <BadgeText>{getCustomMapTypeLabel(map.MapType)}</BadgeText>
           </Badge>
         </HStack>
       </Card>
@@ -101,7 +103,7 @@ export default function MapsHome() {
                 {map.Description}
               </Text>
             ) : null}
-            <Text className="text-xs text-gray-400 dark:text-gray-500">{t('maps.floor_count', { count: map.Floors?.length ?? 0 })}</Text>
+            {Array.isArray(map.Floors) ? <Text className="text-xs text-gray-400 dark:text-gray-500">{t('maps.floor_count', { count: map.Floors.length })}</Text> : null}
           </VStack>
           <Badge action="muted" variant="outline" size="sm">
             <BadgeText>{t('maps.indoor')}</BadgeText>
@@ -127,7 +129,7 @@ export default function MapsHome() {
           {
             title: t('maps.custom_maps'),
             data: customMaps,
-            renderItem: ({ item }: { item: CustomMapResultData }) => renderCustomMapCard(item),
+            renderItem: ({ item }: { item: CustomMapSummary }) => renderCustomMapCard(item),
           },
         ]
       : []),
@@ -158,7 +160,7 @@ export default function MapsHome() {
     return (
       <SectionList
         sections={sections as any}
-        keyExtractor={(item: CustomMapResultData | IndoorMapResultData) => ('CustomMapId' in item ? item.CustomMapId : item.IndoorMapId)}
+        keyExtractor={(item: CustomMapSummary | IndoorMapResultData) => item.IndoorMapId}
         renderSectionHeader={({ section }) => <Text className="mb-2 mt-4 text-lg font-bold text-gray-900 dark:text-white">{section.title}</Text>}
         refreshControl={<RefreshControl refreshing={false} onRefresh={handleRefresh} />}
         contentContainerStyle={{ paddingBottom: 20 }}

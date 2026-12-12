@@ -133,7 +133,7 @@ export default function RouteInstanceDetail() {
       setIsLoading(true);
       setError(null);
       getRouteProgress(instanceId)
-        .then((r) => setActiveInstance(r.Data))
+        .then((r) => setActiveInstance(r.Data.Instance))
         .catch(() => setError('Failed to load instance'))
         .finally(() => setIsLoading(false));
       setIsLoadingStops(true);

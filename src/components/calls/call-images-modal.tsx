@@ -16,7 +16,7 @@ import ZeroState from '@/components/common/zero-state';
 import { useAnalytics } from '@/hooks/use-analytics';
 import { useAuthStore } from '@/lib';
 import { logger } from '@/lib/logging';
-import { isIOS } from '@/lib/platform';
+import { isIOS, isWeb } from '@/lib/platform';
 import { type CallFileResultData } from '@/models/v4/callFiles/callFileResultData';
 import { useLocationStore } from '@/stores/app/location-store';
 import { useCallDetailStore } from '@/stores/calls/detail-store';
@@ -197,13 +197,20 @@ const CallImagesModal: React.FC<CallImagesModalProps> = ({ isOpen, onClose, call
         {
           compress: 0.8,
           format: ImageManipulator.SaveFormat.PNG, // Ensure PNG format
+          ...(isWeb ? { base64: true } : {}),
         }
       );
 
-      // Read the manipulated image as base64
-      const base64Image = await readAsStringAsync(manipulatedImage.uri, {
-        encoding: EncodingType.Base64,
-      });
+      // Legacy file-system reads are unavailable on web; the manipulator returns
+      // the same resized PNG as base64 when requested. Keep native file reads.
+      const base64Image = isWeb
+        ? manipulatedImage.base64
+        : await readAsStringAsync(manipulatedImage.uri, {
+            encoding: EncodingType.Base64,
+          });
+      if (!base64Image) {
+        throw new Error('Unable to read selected image data');
+      }
 
       // Get current location if available
       const currentLatitude = latitude;

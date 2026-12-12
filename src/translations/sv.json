@@ -1149,6 +1149,7 @@
     "floor": "Våning",
     "floor_count": "{{count}} våningar",
     "floor_count_one": "{{count}} våning",
+    "floor_image_unavailable": "Planritningen är inte tillgänglig. Försök öppna våningen igen.",
     "general": "Allmänt",
     "indoor": "Inomhus",
     "indoor_maps": "Inomhuskartor",

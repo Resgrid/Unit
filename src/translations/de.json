@@ -1149,6 +1149,7 @@
     "floor": "Etage",
     "floor_count": "{{count}} Etagen",
     "floor_count_one": "{{count}} Etage",
+    "floor_image_unavailable": "Der Grundriss ist nicht verfügbar. Öffnen Sie diese Etage erneut.",
     "general": "Allgemein",
     "indoor": "Innenbereich",
     "indoor_maps": "Innenbereichskarten",

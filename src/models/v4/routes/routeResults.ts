@@ -26,7 +26,7 @@ export class GetRouteInstancesResult extends BaseV4Request {
 }
 
 export class GetRouteProgressResult extends BaseV4Request {
-  public Data: RouteInstanceResultData = {} as RouteInstanceResultData;
+  public Data: ActiveRouteForUnitData = {} as ActiveRouteForUnitData;
 }
 
 export class GetRouteInstanceStopsResult extends BaseV4Request {

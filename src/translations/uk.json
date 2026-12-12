@@ -1149,6 +1149,7 @@
     "floor": "Поверх",
     "floor_count": "{{count}} поверхів",
     "floor_count_one": "{{count}} поверх",
+    "floor_image_unavailable": "План поверху недоступний. Спробуйте відкрити цей поверх ще раз.",
     "general": "Загальне",
     "indoor": "Всередині",
     "indoor_maps": "Карти приміщень",

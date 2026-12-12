@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, View } from 'react-native';
 
-import { getCustomMapLayerImageUrl, getCustomMapTileUrl } from '@/api/mapping/mapping';
 import { Loading } from '@/components/common/loading';
 import ZeroState from '@/components/common/zero-state';
 import Mapbox from '@/components/maps/mapbox';
@@ -46,7 +45,7 @@ export default function CustomMapViewer() {
     if (currentCustomMap?.Layers) {
       const visibility: Record<string, boolean> = {};
       currentCustomMap.Layers.forEach((layer) => {
-        visibility[layer.CustomMapLayerId] = layer.IsOnByDefault;
+        visibility[layer.IndoorMapFloorId] = !currentCustomMap.DefaultFloorId || layer.IndoorMapFloorId === currentCustomMap.DefaultFloorId;
       });
       setLayerVisibility(visibility);
     }
@@ -65,38 +64,31 @@ export default function CustomMapViewer() {
 
   const visibleLayers = useMemo(() => {
     if (!currentCustomMap?.Layers) return [];
-    return currentCustomMap.Layers.filter((layer) => layerVisibility[layer.CustomMapLayerId]);
+    return currentCustomMap.Layers.filter((layer) => layerVisibility[layer.IndoorMapFloorId]);
   }, [currentCustomMap, layerVisibility]);
 
   const renderVectorLayer = (layer: CustomMapLayerResultData) => {
-    if (!layer.GeoJson) return null;
-
-    let geoJSON;
-    try {
-      geoJSON = typeof layer.GeoJson === 'string' ? JSON.parse(layer.GeoJson) : layer.GeoJson;
-    } catch {
-      return null;
-    }
+    if (!layer.regions?.features.length) return null;
 
     return (
-      <Mapbox.ShapeSource key={`shape-${layer.CustomMapLayerId}`} id={`shape-${layer.CustomMapLayerId}`} shape={geoJSON} onPress={handleFeaturePress as any}>
+      <Mapbox.ShapeSource key={`shape-${layer.IndoorMapFloorId}`} id={`shape-${layer.IndoorMapFloorId}`} shape={layer.regions} onPress={handleFeaturePress as any}>
         <Mapbox.FillLayer
-          id={`fill-${layer.CustomMapLayerId}`}
+          id={`fill-${layer.IndoorMapFloorId}`}
           style={{
-            fillColor: layer.Color || '#3B82F6',
+            fillColor: '#3B82F6',
             fillOpacity: layer.Opacity * 0.3,
           }}
         />
         <Mapbox.LineLayer
-          id={`line-${layer.CustomMapLayerId}`}
+          id={`line-${layer.IndoorMapFloorId}`}
           style={{
-            lineColor: layer.Color || '#3B82F6',
+            lineColor: '#3B82F6',
             lineWidth: 2,
             lineOpacity: layer.Opacity,
           }}
         />
         <Mapbox.SymbolLayer
-          id={`symbol-${layer.CustomMapLayerId}`}
+          id={`symbol-${layer.IndoorMapFloorId}`}
           style={{
             textField: ['get', 'name'],
             textSize: 12,
@@ -110,48 +102,43 @@ export default function CustomMapViewer() {
   };
 
   const renderImageLayer = (layer: CustomMapLayerResultData) => {
-    if (!layer.HasImage) return null;
-
-    const imageUrl = getCustomMapLayerImageUrl(layer.CustomMapLayerId);
+    const { signedImageUrl: imageUrl, BoundsNELat: north, BoundsNELon: east, BoundsSWLat: south, BoundsSWLon: west } = layer;
+    if (!imageUrl || north == null || east == null || south == null || west == null || ![north, east, south, west].every(Number.isFinite) || north <= south || east <= west) return null;
 
     return (
       <Mapbox.ImageSource
-        key={`img-${layer.CustomMapLayerId}`}
-        id={`img-${layer.CustomMapLayerId}`}
+        key={`img-${layer.IndoorMapFloorId}`}
+        id={`img-${layer.IndoorMapFloorId}`}
         url={imageUrl}
         coordinates={[
-          [layer.BoundsSWLongitude, layer.BoundsNELatitude], // NW (top-left)
-          [layer.BoundsNELongitude, layer.BoundsNELatitude], // NE (top-right)
-          [layer.BoundsNELongitude, layer.BoundsSWLatitude], // SE (bottom-right)
-          [layer.BoundsSWLongitude, layer.BoundsSWLatitude], // SW (bottom-left)
+          [west, north], // NW (top-left)
+          [east, north], // NE (top-right)
+          [east, south], // SE (bottom-right)
+          [west, south], // SW (bottom-left)
         ]}
       >
-        <Mapbox.RasterLayer id={`raster-img-${layer.CustomMapLayerId}`} style={{ rasterOpacity: layer.Opacity }} />
+        <Mapbox.RasterLayer id={`raster-img-${layer.IndoorMapFloorId}`} style={{ rasterOpacity: layer.Opacity }} />
       </Mapbox.ImageSource>
     );
   };
 
   const renderTiledLayer = (layer: CustomMapLayerResultData) => {
-    if (!layer.HasTiles) return null;
-
-    const tileUrl = getCustomMapTileUrl(layer.CustomMapLayerId);
+    const tileUrl = layer.MercatorTileUrl;
+    if (!tileUrl) return null;
 
     return (
-      <Mapbox.RasterSource key={`tile-${layer.CustomMapLayerId}`} id={`tile-${layer.CustomMapLayerId}`} tileUrlTemplates={[tileUrl]} tileSize={256}>
-        <Mapbox.RasterLayer id={`raster-tile-${layer.CustomMapLayerId}`} style={{ rasterOpacity: layer.Opacity }} />
+      <Mapbox.RasterSource key={`tile-${layer.IndoorMapFloorId}`} id={`tile-${layer.IndoorMapFloorId}`} tileUrlTemplates={[tileUrl]} tileSize={256}>
+        <Mapbox.RasterLayer id={`raster-tile-${layer.IndoorMapFloorId}`} style={{ rasterOpacity: layer.Opacity }} />
       </Mapbox.RasterSource>
     );
   };
 
-  const renderLayer = (layer: CustomMapLayerResultData) => {
-    if (layer.HasTiles) {
-      return renderTiledLayer(layer);
-    }
-    if (layer.HasImage) {
-      return renderImageLayer(layer);
-    }
-    return renderVectorLayer(layer);
-  };
+  const renderLayer = (layer: CustomMapLayerResultData) => (
+    <React.Fragment key={layer.IndoorMapFloorId}>
+      {layer.MercatorTileUrl ? renderTiledLayer(layer) : renderImageLayer(layer)}
+      {renderVectorLayer(layer)}
+    </React.Fragment>
+  );
 
   if (isLoading) {
     return (
@@ -174,7 +161,12 @@ export default function CustomMapViewer() {
       {/* Map */}
       <View className="flex-1">
         <Mapbox.MapView style={{ flex: 1 }} styleURL={mapStyle} logoEnabled={false} attributionEnabled={false}>
-          <Mapbox.Camera zoomLevel={currentCustomMap.ZoomLevel || 14} centerCoordinate={[currentCustomMap.CenterLongitude, currentCustomMap.CenterLatitude]} animationMode="flyTo" animationDuration={1000} />
+          <Mapbox.Camera
+            zoomLevel={currentCustomMap.CenterLongitude != null && currentCustomMap.CenterLatitude != null ? 14 : undefined}
+            centerCoordinate={currentCustomMap.CenterLongitude != null && currentCustomMap.CenterLatitude != null ? [currentCustomMap.CenterLongitude, currentCustomMap.CenterLatitude] : undefined}
+            animationMode="flyTo"
+            animationDuration={1000}
+          />
 
           {visibleLayers.map(renderLayer)}
         </Mapbox.MapView>
@@ -217,15 +209,15 @@ export default function CustomMapViewer() {
             </HStack>
             <ScrollView>
               {currentCustomMap.Layers.map((layer) => (
-                <Pressable key={layer.CustomMapLayerId} onPress={() => toggleLayerVisibility(layer.CustomMapLayerId)}>
+                <Pressable key={layer.IndoorMapFloorId} onPress={() => toggleLayerVisibility(layer.IndoorMapFloorId)}>
                   <HStack className="items-center justify-between border-b border-gray-100 py-3 dark:border-gray-700">
                     <HStack className="flex-1 items-center" space="sm">
-                      <Box className="size-4 rounded" style={{ backgroundColor: layer.Color || '#3B82F6' }} />
+                      <Box className="size-4 rounded" style={{ backgroundColor: '#3B82F6' }} />
                       <VStack>
                         <Text className="text-sm font-medium text-gray-900 dark:text-white">{layer.Name}</Text>
                       </VStack>
                     </HStack>
-                    <Icon as={layerVisibility[layer.CustomMapLayerId] ? Eye : EyeOff} size="sm" className={layerVisibility[layer.CustomMapLayerId] ? 'text-blue-600 dark:text-blue-400' : 'text-gray-400'} />
+                    <Icon as={layerVisibility[layer.IndoorMapFloorId] ? Eye : EyeOff} size="sm" className={layerVisibility[layer.IndoorMapFloorId] ? 'text-blue-600 dark:text-blue-400' : 'text-gray-400'} />
                   </HStack>
                 </Pressable>
               ))}

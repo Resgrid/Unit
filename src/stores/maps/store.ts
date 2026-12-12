@@ -2,7 +2,7 @@ import { type FeatureCollection } from 'geojson';
 import { create } from 'zustand';
 
 import { getAllActiveLayers, getCustomMap, getCustomMaps, getIndoorMap, getIndoorMapFloor, getIndoorMaps, getIndoorMapZonesGeoJSON, getMapLayerGeoJSON, searchAllMapFeatures } from '@/api/mapping/mapping';
-import { type CustomMapResultData } from '@/models/v4/mapping/customMapResultData';
+import { type CustomMapResultData, type CustomMapSummary } from '@/models/v4/mapping/customMapResultData';
 import { type IndoorMapFloorResultData, type IndoorMapResultData } from '@/models/v4/mapping/indoorMapResultData';
 import { type ActiveLayerSummary, type UnifiedSearchResultItem } from '@/models/v4/mapping/mappingResults';
 
@@ -20,7 +20,7 @@ interface MapsState {
   currentZonesGeoJSON: FeatureCollection | null;
 
   // Custom maps
-  customMaps: CustomMapResultData[];
+  customMaps: CustomMapSummary[];
   currentCustomMap: CustomMapResultData | null;
 
   // Search

@@ -1149,6 +1149,7 @@
     "floor": "Floor",
     "floor_count": "{{count}} floors",
     "floor_count_one": "{{count}} floor",
+    "floor_image_unavailable": "The floor plan image is unavailable. Try reopening this floor.",
     "general": "General",
     "indoor": "Indoor",
     "indoor_maps": "Indoor Maps",

@@ -1,40 +1,38 @@
-export interface CustomMapResultData {
-  CustomMapId: string;
-  DepartmentId: string;
+import { type FeatureCollection } from 'geojson';
+
+export interface CustomMapSummary {
+  IndoorMapId: string;
   Name: string;
   Description: string;
-  Type: number;
-  CenterLatitude: number;
-  CenterLongitude: number;
-  ZoomLevel: number;
-  IsActive: boolean;
-  CreatedOn: string;
-  UpdatedOn: string;
+  MapType: CustomMapType;
+  CenterLatitude: number | null;
+  CenterLongitude: number | null;
+  DefaultFloorId: string | null;
+}
+
+export interface CustomMapResultData extends CustomMapSummary {
   Layers: CustomMapLayerResultData[];
 }
 
 export interface CustomMapLayerResultData {
-  CustomMapLayerId: string;
-  CustomMapId: string;
+  IndoorMapFloorId: string;
   Name: string;
-  Type: number;
-  Color: string;
+  FloorOrder: number;
   Opacity: number;
-  IsSearchable: boolean;
-  IsOnByDefault: boolean;
   HasImage: boolean;
-  HasTiles: boolean;
-  BoundsNELatitude: number;
-  BoundsNELongitude: number;
-  BoundsSWLatitude: number;
-  BoundsSWLongitude: number;
-  GeoJson: string;
-  CreatedOn: string;
-  UpdatedOn: string;
+  IsTiled: boolean;
+  BoundsNELat: number | null;
+  BoundsNELon: number | null;
+  BoundsSWLat: number | null;
+  BoundsSWLon: number | null;
+  MercatorTileUrl: string | null;
+  signedImageUrl?: string;
+  regions?: FeatureCollection;
 }
 
 export enum CustomMapType {
-  Outdoor = 0,
-  Event = 1,
-  General = 2,
+  Indoor = 0,
+  Outdoor = 1,
+  Event = 2,
+  Custom = 3,
 }

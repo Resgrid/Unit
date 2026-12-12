@@ -5,6 +5,19 @@
  */
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
+import { Platform } from 'react-native';
+
+jest.mock('@/lib/platform', () => {
+  const { Platform } = jest.requireActual('react-native');
+  return {
+    get isIOS() {
+      return Platform.OS === 'ios';
+    },
+    get isWeb() {
+      return Platform.OS === 'web';
+    },
+  };
+});
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -824,6 +837,58 @@ describe('CallImagesModal', () => {
       expect(mockTrackEvent).toHaveBeenLastCalledWith('call_images_modal_opened', expect.objectContaining({ callId: 'call-9' }));
 
       unmount();
+    });
+  });
+  describe('web resized image upload', () => {
+    let originalPlatform: PropertyDescriptor | undefined;
+    beforeEach(() => {
+      originalPlatform = Object.getOwnPropertyDescriptor(Platform, 'OS');
+      Object.defineProperty(Platform, 'OS', { configurable: true, value: 'web' });
+      mockReadAsStringAsync.mockRejectedValue(new Error('Legacy reads are unavailable on web'));
+    });
+    afterEach(() => {
+      if (originalPlatform) Object.defineProperty(Platform, 'OS', originalPlatform);
+    });
+
+    it('uploads the manipulator base64 with the unchanged note and filename, without a legacy file read', async () => {
+      mockManipulateAsync.mockResolvedValue({ uri: 'blob:resized-training-image', width: 1024, height: 1024, base64: 'WEB_RESIZED_PNG' });
+      const screen = render(<CallImagesModal {...defaultProps} />);
+      await pickImageFromLibrary(screen);
+      fireEvent.changeText(screen.getByTestId('image-note-input'), 'TRAINING ONLY software sample');
+      fireEvent.press(screen.getByTestId('upload-button'));
+      await waitFor(() => expect(mockUploadCallImage).toHaveBeenCalledWith('call-1', 'user-42', 'TRAINING ONLY software sample', 'original.jpg', 40.1, -75.2, 'WEB_RESIZED_PNG'));
+      expect(mockManipulateAsync).toHaveBeenCalledWith('file:///tmp/original.jpg', [{ resize: { width: 1024 } }], { compress: 0.8, format: 'png', base64: true });
+      expect(mockReadAsStringAsync).not.toHaveBeenCalled();
+      expect(screen.queryByTestId('image-note-input')).toBeNull();
+      screen.unmount();
+    });
+
+    it('keeps the selected preview and note when web base64 is absent, and never sends an empty upload', async () => {
+      mockManipulateAsync.mockResolvedValue({ uri: 'blob:resized-training-image', width: 1024, height: 1024 });
+      const screen = render(<CallImagesModal {...defaultProps} />);
+      await pickImageFromLibrary(screen);
+      fireEvent.changeText(screen.getByTestId('image-note-input'), 'TRAINING ONLY retained note');
+      fireEvent.press(screen.getByTestId('upload-button'));
+      await waitFor(() => expect(mockShowToast).toHaveBeenCalledWith('error', 'callImages.upload_error'));
+      expect(mockUploadCallImage).not.toHaveBeenCalled();
+      expect(mockReadAsStringAsync).not.toHaveBeenCalled();
+      expect(screen.getByTestId('image-note-input').props.value).toBe('TRAINING ONLY retained note');
+      expect(screen.getByTestId('upload-button')).toBeTruthy();
+      screen.unmount();
+    });
+
+    it('keeps the selected preview and note after a rejected web upload', async () => {
+      mockManipulateAsync.mockResolvedValue({ uri: 'blob:resized-training-image', width: 1024, height: 1024, base64: 'WEB_RESIZED_PNG' });
+      mockUploadCallImage.mockRejectedValue(new Error('training API rejected upload'));
+      const screen = render(<CallImagesModal {...defaultProps} />);
+      await pickImageFromLibrary(screen);
+      fireEvent.changeText(screen.getByTestId('image-note-input'), 'TRAINING ONLY retry note');
+      fireEvent.press(screen.getByTestId('upload-button'));
+      await waitFor(() => expect(mockShowToast).toHaveBeenCalledWith('error', 'callImages.upload_error'));
+      expect(mockUploadCallImage).toHaveBeenCalledTimes(1);
+      expect(mockReadAsStringAsync).not.toHaveBeenCalled();
+      expect(screen.getByTestId('image-note-input').props.value).toBe('TRAINING ONLY retry note');
+      screen.unmount();
     });
   });
 });

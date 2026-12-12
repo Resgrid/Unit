@@ -7,6 +7,8 @@ import type { CheckInTimerStatusResultData } from '@/models/v4/checkIn/checkInTi
 
 import { CheckInTimerCard } from '../check-in-timer-card';
 
+jest.mock('@/lib/storage/app', () => ({ getBaseApiUrl: jest.fn() }));
+
 jest.mock('@/lib/logging', () => ({
   logger: {
     error: jest.fn(),

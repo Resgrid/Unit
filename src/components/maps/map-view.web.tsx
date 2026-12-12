@@ -544,9 +544,9 @@ export const Camera = forwardRef<any, CameraProps>(
         map.easeTo(
           {
             center: options.centerCoordinate,
-            zoom: options.zoomLevel,
-            bearing: options.heading,
-            pitch: options.pitch,
+            ...(options.zoomLevel !== undefined ? { zoom: options.zoomLevel } : {}),
+            ...(options.heading !== undefined ? { bearing: options.heading } : {}),
+            ...(options.pitch !== undefined ? { pitch: options.pitch } : {}),
             duration: options.animationDuration || 1000,
           },
           { _programmatic: true }
@@ -623,7 +623,15 @@ export const Camera = forwardRef<any, CameraProps>(
 
       hasInitialized.current = true;
       try {
-        map.jumpTo({ center: center as [number, number], zoom: defaultSettings.zoomLevel, bearing: defaultSettings.heading, pitch: defaultSettings.pitch }, { _programmatic: true });
+        map.jumpTo(
+          {
+            center: center as [number, number],
+            ...(defaultSettings.zoomLevel !== undefined ? { zoom: defaultSettings.zoomLevel } : {}),
+            ...(defaultSettings.heading !== undefined ? { bearing: defaultSettings.heading } : {}),
+            ...(defaultSettings.pitch !== undefined ? { pitch: defaultSettings.pitch } : {}),
+          },
+          { _programmatic: true }
+        );
       } catch {
         // ignore projection errors during initialization
       }
@@ -639,7 +647,15 @@ export const Camera = forwardRef<any, CameraProps>(
         if (!hasInitialized.current) {
           hasInitialized.current = true;
           try {
-            map.jumpTo({ center: centerCoordinate as [number, number], zoom: zoomLevel, bearing: heading, pitch: pitch }, { _programmatic: true });
+            map.jumpTo(
+              {
+                center: centerCoordinate as [number, number],
+                ...(zoomLevel !== undefined ? { zoom: zoomLevel } : {}),
+                ...(heading !== undefined ? { bearing: heading } : {}),
+                ...(pitch !== undefined ? { pitch: pitch } : {}),
+              },
+              { _programmatic: true }
+            );
           } catch {
             // ignore projection errors during initialization
           }
@@ -648,9 +664,9 @@ export const Camera = forwardRef<any, CameraProps>(
 
         const cameraOptions = {
           center: centerCoordinate as [number, number],
-          zoom: zoomLevel,
-          bearing: heading,
-          pitch: pitch,
+          ...(zoomLevel !== undefined ? { zoom: zoomLevel } : {}),
+          ...(heading !== undefined ? { bearing: heading } : {}),
+          ...(pitch !== undefined ? { pitch: pitch } : {}),
           duration: animationDuration,
         };
 

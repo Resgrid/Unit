@@ -246,7 +246,7 @@ export const useRoutesStore = create<RoutesState>((set, get) => ({
   fetchRouteProgress: async (instanceId: string) => {
     try {
       const response = await getRouteProgress(instanceId);
-      set({ activeInstance: response.Data });
+      set({ activeInstance: response.Data.Instance });
     } catch (error) {
       set({ error: 'Failed to fetch route progress' });
     }

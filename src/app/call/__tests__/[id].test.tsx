@@ -21,6 +21,12 @@ jest.mock('expo-image', () => {
   return { Image: (props: Record<string, unknown>) => React.createElement('expo-image', props) };
 });
 
+// These independent reveal/record controls have their own tests. Mounting
+// them is outside the pending Set Active rendering boundary exercised here;
+// no authentication/grant or provider result is stubbed into the component.
+jest.mock('@/components/data-protection/protected-reveal-bar', () => ({ ProtectedRevealBar: () => null }));
+jest.mock('@/components/records/records-quick-create', () => ({ RecordsQuickCreate: () => null }));
+
 // Mock UI components that might use NativeWind
 jest.mock('@/components/ui', () => ({
   FocusAwareStatusBar: jest.fn().mockImplementation(() => null),
@@ -55,8 +61,22 @@ jest.mock('@/components/ui/button', () => ({
       children
     );
   }),
-  ButtonIcon: jest.fn().mockImplementation(() => null),
+  ButtonIcon: jest.fn().mockImplementation(({ className }) => {
+    // Installed Reanimated SVG CSS factories do not support transform keyframes.
+    // Keep this boundary active while testing the real pending Set Active render.
+    if (className?.includes('animate-spin')) {
+      throw new Error('SVG transform animation is unsupported by the native CSS interpolator');
+    }
+    return null;
+  }),
   ButtonText: jest.fn().mockImplementation(({ children }) => children),
+}));
+
+jest.mock('@/components/ui/spinner', () => ({
+  Spinner: jest.fn().mockImplementation((props) => {
+    const React = require('react');
+    return React.createElement('native-activity-indicator', props);
+  }),
 }));
 
 jest.mock('@/components/ui/heading', () => ({
@@ -1041,7 +1061,7 @@ describe('CallDetail', () => {
         return store;
       });
 
-      const { getByTestId } = render(<CallDetail />);
+      const { getByTestId, queryByTestId } = render(<CallDetail />);
 
       const setActiveButton = getByTestId('button-call_detail.set_active');
       expect(setActiveButton).toBeTruthy();
@@ -1052,17 +1072,25 @@ describe('CallDetail', () => {
       // Press the button
       fireEvent.press(setActiveButton);
 
-      // Button should be disabled during loading
+      // The pending operation keeps a native busy indicator, without an SVG
+      // transform animation, and cannot advance the status sheet early.
       await waitFor(() => {
         expect(setActiveButton.props.disabled).toBe(true);
+        expect(getByTestId('set-active-loading').props.color).toBe('white');
       });
+      expect(mockSetIsOpen).not.toHaveBeenCalled();
+      expect(mockSetSelectedCall).not.toHaveBeenCalled();
 
       // Resolve the promise to complete the operation
       resolveSetActiveCall!();
 
-      // Button should be enabled again after completion
+      // Completion removes the busy indicator and preserves normal next-step
+      // behavior; this is not a simulated native runtime success claim.
       await waitFor(() => {
         expect(setActiveButton.props.disabled).toBe(false);
+        expect(mockSetSelectedCall).toHaveBeenCalledWith(mockCall);
+        expect(mockSetIsOpen).toHaveBeenCalledWith(true);
+        expect(queryByTestId('set-active-loading')).toBeNull();
       });
     });
 

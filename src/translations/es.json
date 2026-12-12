@@ -1149,6 +1149,7 @@
     "floor": "Piso",
     "floor_count": "{{count}} pisos",
     "floor_count_one": "{{count}} piso",
+    "floor_image_unavailable": "El plano de planta no está disponible. Intenta abrir esta planta de nuevo.",
     "general": "General",
     "indoor": "Interior",
     "indoor_maps": "Mapas Interiores",

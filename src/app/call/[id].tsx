@@ -7,7 +7,6 @@ import {
   HistoryIcon,
   ImageIcon,
   InfoIcon,
-  LoaderIcon,
   MapPinIcon,
   NavigationIcon,
   PaperclipIcon,
@@ -43,6 +42,7 @@ import { Heading } from '@/components/ui/heading';
 import { HStack } from '@/components/ui/hstack';
 import { HtmlRenderer } from '@/components/ui/html-renderer';
 import { SharedTabs, type TabItem } from '@/components/ui/shared-tabs';
+import { Spinner } from '@/components/ui/spinner';
 import { Text } from '@/components/ui/text';
 import { VStack } from '@/components/ui/vstack';
 import { TypeIcon, UnitTypeIcon } from '@/components/units/unit-type-icon';
@@ -656,7 +656,7 @@ export default function CallDetail() {
             {/* Show "Set Active" button if this call is not the active call and there is an active unit */}
             {activeUnit && activeCall?.CallId !== call.CallId ? (
               <Button variant="solid" size="sm" onPress={handleSetActive} disabled={isSettingActive} className={`${isSettingActive ? 'bg-primary-400 opacity-80' : 'bg-primary-500'} shadow-lg`}>
-                {isSettingActive ? <ButtonIcon as={LoaderIcon} className="mr-1 animate-spin text-white" /> : null}
+                {isSettingActive ? <Spinner testID="set-active-loading" size="small" color="white" className="mr-1" /> : null}
                 <ButtonText className="font-medium text-white">{isSettingActive ? t('call_detail.setting_active') : t('call_detail.set_active')}</ButtonText>
               </Button>
             ) : null}

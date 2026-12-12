@@ -1149,6 +1149,7 @@
     "floor": "Piętro",
     "floor_count": "{{count}} pięter",
     "floor_count_one": "{{count}} piętro",
+    "floor_image_unavailable": "Plan piętra jest niedostępny. Spróbuj ponownie otworzyć to piętro.",
     "general": "Ogólne",
     "indoor": "Wewnętrzne",
     "indoor_maps": "Mapy wewnętrzne",

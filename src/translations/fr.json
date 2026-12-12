@@ -1149,6 +1149,7 @@
     "floor": "Étage",
     "floor_count": "{{count}} étages",
     "floor_count_one": "{{count}} étage",
+    "floor_image_unavailable": "Le plan de cet étage est indisponible. Essayez de rouvrir cet étage.",
     "general": "Général",
     "indoor": "Intérieur",
     "indoor_maps": "Cartes intérieures",

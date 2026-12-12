@@ -1149,6 +1149,7 @@
     "floor": "طابق",
     "floor_count": "{{count}} طوابق",
     "floor_count_one": "{{count}} طابق",
+    "floor_image_unavailable": "مخطط الطابق غير متاح. حاول فتح هذا الطابق مرة أخرى.",
     "general": "عام",
     "indoor": "داخلي",
     "indoor_maps": "خرائط داخلية",

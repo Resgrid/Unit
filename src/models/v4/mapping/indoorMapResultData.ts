@@ -23,6 +23,10 @@ export interface IndoorMapFloorResultData {
   FloorOrder: number;
   Opacity: number;
   HasImage: boolean;
+  BoundsNELat?: number | null;
+  BoundsNELon?: number | null;
+  BoundsSWLat?: number | null;
+  BoundsSWLon?: number | null;
   CreatedOn: string;
   Zones: IndoorMapZoneResultData[];
 }

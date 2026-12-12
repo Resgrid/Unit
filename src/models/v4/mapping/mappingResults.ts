@@ -1,7 +1,7 @@
 import { type FeatureCollection } from 'geojson';
 
 import { BaseV4Request } from '../baseV4Request';
-import { type CustomMapLayerResultData, type CustomMapResultData } from './customMapResultData';
+import { type CustomMapLayerResultData, type CustomMapSummary } from './customMapResultData';
 import { type IndoorMapFloorResultData, type IndoorMapResultData } from './indoorMapResultData';
 
 export class GetIndoorMapsResult extends BaseV4Request {
@@ -17,11 +17,11 @@ export class GetIndoorMapFloorResult extends BaseV4Request {
 }
 
 export class GetCustomMapsResult extends BaseV4Request {
-  public Data: CustomMapResultData[] = [];
+  public Data: CustomMapSummary[] = [];
 }
 
 export class GetCustomMapResult extends BaseV4Request {
-  public Data: CustomMapResultData = {} as CustomMapResultData;
+  public Data: { Map: CustomMapSummary; Layers: CustomMapLayerResultData[] } = {} as { Map: CustomMapSummary; Layers: CustomMapLayerResultData[] };
 }
 
 export class GetCustomMapLayerResult extends BaseV4Request {
@@ -35,11 +35,11 @@ export class GetGeoJSONResult extends BaseV4Request {
 export interface ActiveLayerSummary {
   LayerId: string;
   Name: string;
-  Type: string;
+  Type: string | number;
   Color: string;
   IsOnByDefault: boolean;
-  Source: 'indoor' | 'custom';
-  MapId: string;
+  Source: 'indoor' | 'custom' | 'maplayer' | 'custommaplayer';
+  MapId?: string;
 }
 
 export class GetAllActiveLayersResult extends BaseV4Request {
